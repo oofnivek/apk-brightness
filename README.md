@@ -2,8 +2,9 @@
 
 A small Android app that sets the system screen brightness to an exact number (**0–255**). You can use the app's screen, or a broadcast from Tasker, adb or a shell.
 
-- Works on Android 6.0 (API 23) through Android 17 (targetSdk 37); verified on Android 17.
-- Built without Android Studio, Gradle or the Android SDK manager. It uses Ubuntu's packaged tools, so it builds on arm64 Linux (e.g. Ubuntu in PRoot on a phone).
+- Works on Android 10 (API 29) through Android 17 (targetSdk 37); verified on Android 17.
+- Built without Android Studio, Gradle or the Android SDK manager. It uses Ubuntu's packaged tools plus Google's API 29 platform `android.jar`, so it builds on arm64 Linux (e.g. Ubuntu in PRoot on a phone).
+- Follows the system light/dark setting (`Theme.DeviceDefault.DayNight`).
 
 ## Usage
 
@@ -36,7 +37,16 @@ apt-get install -y python3-pil   # only to regenerate the icon
 KEYSTORE=/path/to/debug.keystore ./build.sh  # use a key stored somewhere else
 ```
 
-Steps: `aapt` (resources) → `javac --release 8` against API 23 `android.jar` → `dalvik-exchange` (dex) → `zipalign` → `apksigner`.
+Steps: `aapt` (resources) → `javac --release 8` against the newest installed `android.jar` → `dalvik-exchange` (dex) → `zipalign` → `apksigner`.
+
+### API 29 platform
+
+Ubuntu only packages API 23, but `DayNight` needs API 29. Install the API 29 platform once (`build.sh` uses the newest one under `platforms/`):
+```bash
+curl -fLO https://dl.google.com/android/repository/platform-29_r05.zip
+unzip -q platform-29_r05.zip && mv android-10 /usr/lib/android-sdk/platforms/android-29
+```
+Keep `android-sdk-platform-23` installed: `dalvik-exchange` depends on it.
 
 ### Signing key
 
@@ -58,7 +68,7 @@ Then open it from a file manager on the phone. Bump `versionCode` in `AndroidMan
 ## Project layout
 
 ```
-AndroidManifest.xml          package brightness.app, WRITE_SETTINGS, minSdk 23 / targetSdk 37
+AndroidManifest.xml          package brightness.app, WRITE_SETTINGS, minSdk 29 / targetSdk 37
 src/brightness/app/
   MainActivity.java          UI built in code: number box, Set, slider, permission button
   Brightness.java            read/set Settings.System.SCREEN_BRIGHTNESS (+ manual mode)
@@ -70,7 +80,7 @@ build.sh                     build script
 
 ## Development notes
 
-- **Compiled against API 23, targets API 37.** API 23 is the newest `android.jar` in Ubuntu's packages. targetSdk is set high so modern Android doesn't flag the app as too old. Only call APIs that exist in API 23 (for example, `android:roundIcon` doesn't exist there).
+- **Compiled against API 29, targets API 37.** Ubuntu's packages stop at API 23, so the API 29 `android.jar` comes from Google (see Build). targetSdk is set high so modern Android doesn't flag the app as too old. Only call APIs that exist in API 29.
 - **No lambdas or method references.** dx rejects `invokedynamic` below API 26, so use anonymous inner classes.
 - targetSdk 35+ is edge-to-edge, so the root layout uses `setFitsSystemWindows(true)`.
 - Java only: no Kotlin or AndroidX.

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 cd "$(dirname "$0")"
-AJ=$(ls /usr/lib/android-sdk/platforms/*/android.jar | head -1)
+AJ=$(ls /usr/lib/android-sdk/platforms/*/android.jar | sort -V | tail -1)
 rm -rf build && mkdir -p build/gen build/obj build/apk
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$AJ" -F build/apk/unsigned.apk
 javac --release 8 -nowarn -classpath "$AJ" -d build/obj $(find src build/gen -name '*.java') 2>&1 | grep -v 'warning: \[options\]' || true
