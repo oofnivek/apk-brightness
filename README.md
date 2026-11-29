@@ -50,7 +50,7 @@ Keep `android-sdk-platform-23` installed: `dalvik-exchange` depends on it.
 
 ### Signing key
 
-The keystore is **not in the repo** (`*.keystore` is git-ignored). `build.sh` reads it from `/sdcard/Download/debug.keystore` by default and stops if it's missing. Always sign with the same key, or the phone won't install new builds as updates.
+The keystore is **not in the repo** (`*.keystore` is git-ignored). `build.sh` reads it from `/sdcard/Documents/debug.keystore` by default and stops if it's missing. Always sign with the same key, or the phone won't install new builds as updates.
 
 To create a new key (only if the old one is lost; you must uninstall the app first):
 ```bash

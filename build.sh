@@ -8,7 +8,7 @@ javac --release 8 -nowarn -classpath "$AJ" -d build/obj $(find src build/gen -na
 dalvik-exchange --dex --output=build/apk/classes.dex build/obj
 (cd build/apk && aapt add unsigned.apk classes.dex >/dev/null)
 zipalign -f 4 build/apk/unsigned.apk build/apk/aligned.apk
-KS="${KEYSTORE:-/sdcard/Download/debug.keystore}"
+KS="${KEYSTORE:-/sdcard/Documents/debug.keystore}"
 [ -f "$KS" ] || { echo "Keystore not found: $KS (set KEYSTORE=/path/to/debug.keystore)"; exit 1; }
 apksigner sign --v4-signing-enabled false --ks "$KS" --ks-pass pass:android --key-pass pass:android --out Brightness.apk build/apk/aligned.apk
 apksigner verify Brightness.apk && echo "Built: $PWD/Brightness.apk"
